@@ -36,6 +36,7 @@ button{font:700 .8rem "Segoe UI",sans-serif;background:rgba(255,255,255,.14);col
 .ctl button.on{background:#ffd166;color:#111;border-color:#ffd166}
 .ctl button:disabled{opacity:.35;cursor:default}
 .bar button{background:rgba(0,0,0,.25);border-color:transparent;padding:.05rem .45rem}
+.bar button.on{background:#ffd166;color:#111}
 /* Plan panel: covers the window below the title bar */
 #plans{position:absolute;inset:1.55rem 0 0 0;background:#141518;padding:.45rem .75rem .5rem;display:flex;flex-direction:column;gap:.35rem}
 #plans[hidden]{display:none}
@@ -55,7 +56,7 @@ button{font:700 .8rem "Segoe UI",sans-serif;background:rgba(255,255,255,.14);col
 </style>
 </head>
 <body>
-<div class="bar"><span id="sec">ITT Pacer</span><span id="src">waiting for Zwift</span><button id="cfg" title="Choose a plan (P)">Plan</button><button id="kb" title="Shift the course 50 m back ([)">‹</button><button id="kf" title="Shift the course 50 m forward (])">›</button><button id="close" title="Close">✕</button></div>
+<div class="bar"><span id="sec">ITT Pacer</span><span id="src">waiting for Zwift</span><button id="cfg" title="Choose a plan (P)">Plan</button><button id="kb" title="Shift the course 50 m back ([)">‹</button><button id="sync" title="Press where a row starts (start line, foot of a climb): that row starts here (S). Reads Undo for 8 s.">Sync</button><button id="kf" title="Shift the course 50 m forward (])">›</button><button id="close" title="Close">✕</button></div>
 <main>
   <div><div class="lab">Target W</div><div id="tgt">–</div></div>
   <div><div class="lab">You W · 5 s</div><div id="pw">–</div></div>

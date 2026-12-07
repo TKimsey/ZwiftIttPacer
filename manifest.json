@@ -3,7 +3,7 @@
     "name": "ITT Pacer",
     "description": "Target power for where you are on a time trial course, from a pacing plan file, with an HR alarm.",
     "author": "TKimsey",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "web_root": "pages",
     "windows": [{
         "file": "pages/pacer.html",

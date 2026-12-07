@@ -91,7 +91,9 @@ stop the plan from loading.
 
 Use the distance the Zwift HUD shows in a free ride from the start line of the course. In an event with a lead-in
 the HUD reads differently: ITT Pacer lines the plan up from the finish when it can (see `finish_km`), and the
-‹ › buttons move the plan 50 m back or forward on the day if the targets change at the wrong place.
+**Sync** button snaps the nearest row start (within 1 km) to where you are when you press it, so a row that starts at
+a landmark you can see (the foot of a climb, a bridge, the start line) makes the plan easy to line up on the day.
+The ‹ › buttons move the plan 50 m back or forward.
 
 ## Writing a plan
 

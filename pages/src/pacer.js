@@ -8,6 +8,9 @@ const EXAMPLES = window.ITT_EXAMPLE_PLANS || [];
 const STORE = 'itt-pacer-plans-v1', CURRENT = 'itt-pacer-current-v1';
 const HR_SUSTAIN_S = 15;   // HR over the alarm level this long before the alarm
 const HR_QUIET_S = 120;    // after +5 / −5 / Fallback or a tap on the alarm, give HR this long to respond
+const SYNC_MAX_M = 1000;   // Sync snaps to a section start only if one is this close
+const SYNC_UNDO_S = 8;     // after a Sync, the button reads Undo for this long
+const NOTE_S = 6;          // how long a Sync note stays in the message line
 const $ = id => document.getElementById(id);
 const fmt = s => PF.formatClock(Math.abs(s));
 const dist = m => (m = Math.max(0, m)) >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 10) * 10 + ' m';
@@ -18,6 +21,7 @@ let adj = 0, fallback = false, shiftM = 0, autoShiftM = 0;
 let buf = [], t0 = null, sawStart = false, finished = false, finishT = null;
 let SCALE = 1;   // race seconds per real second (20 in the demo)
 let hrBuf = [], hrMaxSince = null, hrQuietUntil = 0, decisionPeak = null;
+let synced = false, undo = null, undoTimer = null, note = null;   // Sync: a manual sync turns the finish alignment off
 
 // ---------- plans ----------
 function loadStore() { try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; } }
@@ -33,7 +37,7 @@ function usePlan(id) {
     const p = PF.parse(entry.text);
     if (p.errors.length) return false;
     plan = p; planId = id;
-    adj = 0; fallback = false; shiftM = 0; quietHR(0);
+    adj = 0; fallback = false; shiftM = 0; synced = false; clearUndo(); note = null; quietHR(0);
     $('adj').textContent = '±0 W'; $('fb').classList.remove('on');
     $('fb').disabled = !p.sections.some(s => s.fallback !== s.w);
     $('vs').textContent = '';
@@ -142,7 +146,7 @@ function render(distM, power, totalM, hr) {
     if (Number.isFinite(hr) && hr > 30) hrBuf.push([now, hr]);
     if (!plan) { $('sec').textContent = 'No plan: press Plan'; return; }
     const st = plan.settings, finishM = st.finishKm * 1000;
-    if (totalM && Math.abs(totalM - finishM) < 800) autoShiftM = totalM - finishM;
+    if (!synced && totalM && Math.abs(totalM - finishM) < 800) autoShiftM = totalM - finishM;
     if (distM == null) return;
     if (distM <= 1) { sawStart = true; t0 = null; finished = false; finishT = null; decisionPeak = null; }
     else if (t0 == null && (sawStart || distM < 150)) t0 = now - (sawStart ? 0 : distM / 10 * 1000);
@@ -174,7 +178,7 @@ function render(distM, power, totalM, hr) {
     }
     $('pg').style.width = (Math.min(1, Math.max(0, (km - s.a) / (s.b - s.a))) * 100).toFixed(1) + '%';
     const sh = autoShiftM + shiftM;
-    $('km').textContent = `km ${km.toFixed(2)}` + (Math.abs(sh) >= 1 ? ` (align ${sh > 0 ? '+' : '−'}${Math.abs(sh).toFixed(0)} m)` : '');
+    $('km').textContent = `km ${km.toFixed(2)}` + (Math.abs(sh) >= 1 ? ` (${synced ? 'sync' : 'align'} ${sh > 0 ? '+' : '−'}${Math.abs(sh).toFixed(0)} m)` : '');
     if (plan.hasClock && el != null && distM > 1 && !finished) {
         const d = el - planClock(km);
         $('vs').textContent = Math.abs(d) < 2 ? 'on plan' : (d < 0 ? `ahead ${fmt(d)}` : `behind ${fmt(d)}`);
@@ -191,9 +195,11 @@ function render(distM, power, totalM, hr) {
     if (over && !allOut && !finished && distM > 1 && now >= hrQuietUntil) hrMaxSince ??= now; else hrMaxSince = null;
     const alarm = hrMaxSince != null && (now - hrMaxSince) / 1000 * SCALE >= HR_SUSTAIN_S;
     const hasFb = !$('fb').disabled;
+    if (note && now > note.until) note = null;
 
-    if (finished) msg('');
-    else if (alarm) msg(fallback || !hasFb ? `HR ${Math.round(h)} over ${Math.round(max)}: press −5` : `HR ${Math.round(h)} over ${Math.round(max)}: press Fallback`, 'alarm', true);
+    if (alarm) msg(`HR ${Math.round(h)} over ${Math.round(max)}: press ${fallback || !hasFb ? '−5' : 'Fallback'}`, 'alarm', true);
+    else if (note) msg(note.text);
+    else if (finished) msg('');
     else if (st.firstMinuteMaxW && distM > 1 && ((el != null && el < 60) || km < 0.5)) msg(`First minute: max ${st.firstMinuteMaxW + adj} W`);
     else if (st.halfwayKm != null && km >= st.halfwayKm && km < st.halfwayKm + 0.7 && !fallback && adj === 0) msg(hasFb ? 'Halfway: easy? +5. Hard? Fallback' : 'Halfway: easy? +5. Hard? −5');
     else if (dk != null && km >= dk && km < dk + 0.3 && !fallback && hasFb) msg(decisionPeak == null ? 'Felt like 9/10? Press Fallback' : `Peak HR ${Math.round(decisionPeak)}. 9/10? Fallback`);
@@ -203,6 +209,38 @@ function render(distM, power, totalM, hr) {
 function bump(d) { adj += d; $('adj').textContent = (adj > 0 ? '+' : adj < 0 ? '−' : '±') + Math.abs(adj) + ' W'; quietHR(HR_QUIET_S); rerender(); }
 function toggleFallback() { if ($('fb').disabled) return; fallback = !fallback; $('fb').classList.toggle('on', fallback); quietHR(HR_QUIET_S); rerender(); }
 function shift(d) { shiftM += d; rerender(); }
+
+// Sync: press it as you reach a spot where a row starts (the start line, the foot of a climb). The nearest row start
+// within 1 km snaps to where you are now, and the finish alignment stops moving the plan. Syncing to the start line
+// also restarts the plan's clock. For 8 s the button reads Undo.
+function setNote(text) { note = {text, until: performance.now() + NOTE_S * 1000}; }
+function clearUndo() { undo = null; clearTimeout(undoTimer); $('sync').textContent = 'Sync'; $('sync').classList.remove('on'); }
+function sync() {
+    if (undo) {
+        ({shiftM, synced, t0, sawStart, finished, finishT, decisionPeak} = undo);
+        clearUndo(); setNote('Sync undone'); rerender(); return;
+    }
+    const distM = lastArgs[0];
+    if (!plan || distM == null) { setNote('Sync: no distance from Zwift yet'); msg(note.text); return; }
+    const courseM = distM - autoShiftM - shiftM;
+    let best = null;
+    for (const s of plan.sections) { const d = s.a * 1000 - courseM; if (!best || Math.abs(d) < Math.abs(best.d)) best = {s, d}; }
+    if (Math.abs(best.d) > SYNC_MAX_M) { setNote('Sync: no row starts within 1 km'); rerender(); return; }
+    undo = {shiftM, synced, t0, sawStart, finished, finishT, decisionPeak};
+    shiftM = distM - autoShiftM - best.s.a * 1000 - 1;   // 1 m into the row
+    synced = true;
+    if (best.s.a * 1000 < plan.settings.finishKm * 1000) { finished = false; finishT = null; }
+    const moved = Math.round(best.d);
+    if (best.s.a === 0) {
+        t0 = performance.now(); sawStart = true; decisionPeak = null;
+        setNote('Synced to the start: clock from now');
+    } else {
+        setNote(`Synced: km ${moved >= 0 ? '+' : '−'}${Math.abs(moved)} m`);
+    }
+    $('sync').textContent = 'Undo'; $('sync').classList.add('on');
+    clearTimeout(undoTimer); undoTimer = setTimeout(() => { clearUndo(); rerender(); }, SYNC_UNDO_S * 1000);
+    rerender();
+}
 let lastArgs = [null, null, null];
 const rerender = () => render(lastArgs[0], null, lastArgs[2]);
 $('up').onclick = () => bump(5);
@@ -210,6 +248,7 @@ $('dn').onclick = () => bump(-5);
 $('fb').onclick = toggleFallback;
 $('kb').onclick = () => shift(50);
 $('kf').onclick = () => shift(-50);
+$('sync').onclick = sync;
 $('cfg').onclick = () => ($('plans').hidden ? openPlans() : closePlans());
 $('close').onclick = () => window.close();
 $('msg').onclick = () => { if ($('msg').dataset.hr) { quietHR(HR_QUIET_S); rerender(); } };
@@ -219,6 +258,7 @@ addEventListener('keydown', e => {
     else if (e.key === 'f' || e.key === 'F') toggleFallback();
     else if (e.key === 'p' || e.key === 'P') openPlans();
     else if (e.key === '[') shift(50); else if (e.key === ']') shift(-50);
+    else if (e.key === 's' || e.key === 'S') sync();
 });
 
 function onData(ad) {

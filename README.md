@@ -12,7 +12,8 @@ away it is, your heart rate, and whether you're ahead of or behind your plan's c
 - **Fallback** switches to the plan's easier targets if the race isn't going to plan. **+5 / −5** move every target.
 - Optional HR alarm: a red, pulsing "press Fallback" when your HR stays over your limit for 15 s.
 - Prompts from the plan: first-minute cap, a decision point after the first big climb, a halfway check.
-- Lines the plan up with the finish in events with a lead-in; ‹ › shift it 50 m by hand.
+- Lines the plan up with the finish in events with a lead-in. **Sync** snaps it to where you are in one press, at
+  the start line or the foot of a climb; ‹ › shift it 50 m by hand.
 - Everything scales with the window: drag it bigger if you have the screen space.
 
 An example plan for **No Sleep Till Brooklyn** (Zwift, New York: Times Square to the top of the Brooklyn Bridge KOM)
@@ -65,9 +66,13 @@ To use the example for yourself, multiply your 50-minute power by its `pct_50min
 |---|---|---|
 | −5 / +5 | ↓ / ↑ | Move every target by 5 W (e.g. the halfway "+5 if it feels easy"). |
 | Fallback | F | Switch to the plan's Fallback targets. Press again to switch back. |
+| Sync | S | Press as you reach the start of a row (the start line, the foot of a climb): the nearest row start within 1 km snaps to where you are. Syncing at the start line also restarts the plan's clock. For 8 s the button reads **Undo**. |
 | ‹ / › | [ / ] | Shift the course 50 m back or forward if targets change at the wrong place. |
 | Plan | P | Choose a plan. |
 | Tap the red alarm | | Hide the HR alarm for 2 minutes. |
+
+After a Sync the window stops lining the plan up from the finish, and the footer reads "sync ±N m" instead of
+"align ±N m". A Sync is only refused when no row starts within 1 km of where the window thinks you are.
 
 The HR alarm also stays quiet for 2 minutes after +5, −5 or Fallback, so your HR has time to respond, and from the
 plan's `all_out_from_km` to the finish.
