@@ -1,0 +1,8 @@
+# Your own plans stay on your computer: put them in plans/mine/
+plans/mine/
+
+# Packaged copies and system files
+*.zip
+.DS_Store
+Thumbs.db
+desktop.ini

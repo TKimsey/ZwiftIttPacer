@@ -1,0 +1,20 @@
+{
+    "manifest_version": 1,
+    "name": "ITT Pacer",
+    "description": "Target power for where you are on a time trial course, from a pacing plan file, with an HR alarm.",
+    "author": "TKimsey",
+    "version": "1.0.0",
+    "web_root": "pages",
+    "windows": [{
+        "file": "pages/pacer.html",
+        "id": "itt-pacer-window",
+        "name": "ITT Pacer",
+        "description": "Target power by distance from a pacing plan",
+        "overlay": true,
+        "frame": false,
+        "default_bounds": {
+            "width": 480,
+            "height": 312
+        }
+    }]
+}
