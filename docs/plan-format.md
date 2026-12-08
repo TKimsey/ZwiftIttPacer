@@ -14,26 +14,27 @@ Notes about the plan can go anywhere. ITT Pacer ignores lines it doesn't know.
 - format: itt-pacer-plan 1
 - course: No Sleep Till Brooklyn ITT
 - finish_km: 31.915
-- first_minute_max_w: 315
+- first_minute_max_w: 316
 - hr_alarm_bpm: 180
 - halfway_km: 15.5
 - decision_km: 4.5
-- all_out_from_km: 30.5
+- all_out_from_km: 30.45
 
 | from_km | to_km  | target_w | fallback_w | clock | section                       |
 |--------:|-------:|---------:|-----------:|------:|:------------------------------|
-|     0.0 |    3.5 |      291 |        291 |  5:04 | Times Square into the subway  |
-|     3.5 |    4.5 |      350 |        350 |  6:49 | Manhattan Bridge #1           |
-|     4.5 |    8.5 |      272 |        287 | 12:18 | Bridge descent and subway     |
+|     0.0 |   3.35 |      291 |        291 |  4:50 | Times Square into the subway  |
+|    3.35 |    4.5 |      350 |        350 |  6:47 | Manhattan Bridge #1           |
+|     4.5 |    8.8 |      272 |        275 | 12:43 | Bridge descent and subway     |
 |     ... |    ... |      ... |        ... |   ... | ...                           |
-|    31.5 | 31.915 |      307 |        287 | 47:12 | KOM to the finish             |
+|    31.5 | 31.915 |      307 |        288 | 47:12 | KOM to the finish             |
 
 ## How to ride it
 
-- First minute: no more than 315 W.
+- First minute: no more than 316 W.
 ```
 
-Full examples are in [`plans/examples/`](../plans/examples).
+Full examples are in [`plans/examples/`](../plans/examples). The
+[No Sleep Till Brooklyn pacing guide](https://claude.ai/artifact/LZYC6m2fchaLJmLAHfXWFH) writes this format for your own numbers.
 
 ## The file
 
@@ -98,15 +99,15 @@ The ‹ › buttons move the plan 50 m back or forward.
 ## Writing a plan
 
 **By hand or from a spreadsheet**: copy an example from `plans/examples/` and change the numbers. The columns
-don't need to line up; `| 0 | 3.5 | 291 |` reads the same as the padded version. From a spreadsheet, put the columns
+don't need to line up; `| 0 | 3.35 | 291 |` reads the same as the padded version. From a spreadsheet, put the columns
 side by side and join each row with `|`, for example `="| "&A2&" | "&B2&" | "&C2&" |"`.
 
 **From code**: write the title, the settings and the table. In Python:
 
 ```python
 rows = [  # from_km, to_km, target_w, fallback_w, clock_s, section
-    (0.0, 3.5, 291, 291, 304, "Times Square into the subway"),
-    (3.5, 4.5, 350, 350, 409, "Manhattan Bridge #1"),
+    (0.0, 3.35, 291, 291, 290, "Times Square into the subway"),
+    (3.35, 4.5, 350, 350, 407, "Manhattan Bridge #1"),
 ]
 lines = ["# My ITT plan", "", "- format: itt-pacer-plan 1", "- hr_alarm_bpm: 180", "",
          "| from_km | to_km | target_w | fallback_w | clock | section |", "|---|---|---|---|---|---|"]

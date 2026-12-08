@@ -17,7 +17,8 @@ away it is, your heart rate, and whether you're ahead of or behind your plan's c
 - Everything scales with the window: drag it bigger if you have the screen space.
 
 An example plan for **No Sleep Till Brooklyn** (Zwift, New York: Times Square to the top of the Brooklyn Bridge KOM)
-comes with it, for a generic rider with a 50-minute power of 280 W. See
+comes with it, for a generic rider with a 50-minute power of 280 W. The
+[pacing guide](https://claude.ai/artifact/LZYC6m2fchaLJmLAHfXWFH) makes one for your own numbers. See
 [plans/examples/](plans/examples/nstb-generic-rider-280w.md).
 
 ## Install
@@ -49,15 +50,17 @@ A plan is a Markdown file with a title, a few settings and a table with one row 
 
 | from_km | to_km | target_w | fallback_w | clock | section             |
 |--------:|------:|---------:|-----------:|------:|:--------------------|
-|     0.0 |   3.5 |      291 |        291 |  5:04 | Times Square        |
-|     3.5 |   4.5 |      350 |        350 |  6:49 | Manhattan Bridge #1 |
+|     0.0 |  3.35 |      291 |        291 |  4:50 | Times Square        |
+|    3.35 |   4.5 |      350 |        350 |  6:47 | Manhattan Bridge #1 |
 |     ... |       |          |            |       |                     |
 ```
 
 The format is defined in **[docs/plan-format.md](docs/plan-format.md)**: every setting and column, the rules the
 window checks, and how to write a plan by hand, from a spreadsheet or from code.
 
-To use the example for yourself, multiply your 50-minute power by its `pct_50min` column. Keep your own plans in
+**Make a plan for yourself**: the [No Sleep Till Brooklyn pacing guide](https://claude.ai/artifact/LZYC6m2fchaLJmLAHfXWFH)
+builds one from your 50-minute power, weight, height and W′ and saves it as a plan file (press **Download plan file**
+or **Copy plan file**). Or multiply your 50-minute power by the example's `pct_50min` column. Keep your own plans in
 `plans/mine/`: git ignores that folder.
 
 ## On race day
